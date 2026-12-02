@@ -2,257 +2,110 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>打开 FTMS App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打开 App</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: #EEEEEE;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 40px 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            padding: 20px;
+            box-sizing: border-box;
         }
         .card {
             background: #fff;
-            border-radius: 24px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
             padding: 32px 24px;
+            max-width: 420px;
             width: 100%;
-            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
             text-align: center;
         }
-        h2 { font-size: 1.5rem; font-weight: 600; color: #1e293b; margin-bottom: 8px; }
-        .subtitle { font-size: 0.9rem; color: #64748b; margin-bottom: 24px; word-break: break-all; }
-        .scheme-info {
-            background: #f1f5f9;
-            border-radius: 12px;
-            padding: 12px;
-            font-size: 0.75rem;
-            color: #334155;
-            margin-bottom: 24px;
-            font-family: monospace;
+        h1 {
+            font-size: 20px;
+            color: #1f2329;
+            margin: 0 0 8px;
+        }
+        .scheme-text {
+            font-size: 13px;
+            color: #646a73;
+            background: #f2f3f5;
+            border-radius: 8px;
+            padding: 10px 12px;
             word-break: break-all;
-            text-align: left;
-            border: 1px solid #e2e8f0;
-            line-height: 1.6;
+            margin: 16px 0 24px;
+            font-family: monospace;
         }
-        .scheme-info span { color: #0f172a; font-weight: 600; }
-        .button-group { display: flex; flex-direction: column; gap: 12px; }
         .btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 16px 20px;
-            border-radius: 18px;
-            font-size: 1rem;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            display: block;
             width: 100%;
-            border: 1px solid transparent;
-            -webkit-tap-highlight-color: transparent;
+            padding: 14px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: opacity 0.2s;
         }
-        .btn-primary { background: #1e293b; color: white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
-        .btn-primary:active { background: #0f172a; transform: scale(0.98); }
-        .btn-download { background: #3b82f6; color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
-        .btn-download:active { background: #2563eb; transform: scale(0.98); }
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            background: rgba(0, 0, 0, 0.85);
-            color: white;
-            padding: 14px 24px;
-            border-radius: 60px;
-            font-size: 0.95rem;
-            font-weight: 500;
-            opacity: 0;
-            transition: opacity 0.25s, transform 0.25s;
-            pointer-events: none;
-            z-index: 10000;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-            max-width: 90vw;
-            text-align: center;
+        .btn:active { opacity: 0.7; }
+        .btn-primary {
+            background: #3370ff;
+            color: #fff;
         }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        .status-badge {
-            display: inline-block;
-            font-size: 0.75rem;
-            background: #e2e8f0;
-            color: #475569;
-            padding: 4px 12px;
-            border-radius: 100px;
+        .hint {
+            font-size: 12px;
+            color: #8f959e;
+            line-height: 1.6;
             margin-top: 16px;
-            font-weight: 500;
+            text-align: left;
+        }
+        #fallbackTip {
+            display: none;
+            font-size: 13px;
+            color: #d83931;
+            margin-top: 12px;
         }
     </style>
 </head>
 <body>
     <div class="card">
-        <h2>🚗 FTMS App</h2>
-        <div class="subtitle">包名: com.toyota.ftmsApp</div>
+        <h1>打开 App</h1>
+        <div class="scheme-text">superappftms2://com.toyota.ftms.app.gongtong</div>
 
-        <div class="scheme-info" id="platformInfo">
-            <div>当前平台: <span id="platformName">检测中...</span></div>
-            <div>Scheme: <span>superappftms2://com.toyota.ftms.app.cardetail</span></div>
+        <button class="btn btn-primary" onclick="openApp()">点击打开 App</button>
+
+        <div class="hint">
+            <p>说明：</p>
+            <ul style="padding-left: 18px; margin: 6px 0;">
+                <li>请在手机浏览器中打开此页面进行测试。</li>
+                <li>如果 App 已安装，点击按钮应唤起 App。</li>
+                <li>如果未安装或 scheme 未注册，页面不会有明显反应。</li>
+            </ul>
         </div>
 
-        <div class="button-group">
-            <button id="manualLaunchBtn" class="btn btn-primary">⚡ 手动打开 App</button>
-            <button id="downloadBtn" class="btn btn-download">⬇️ 下载 App</button>
-        </div>
-
-        <div id="statusBadge" class="status-badge">点击下方按钮打开 App</div>
+        <div id="fallbackTip">未能打开 App，请确认已安装。</div>
     </div>
 
-    <div id="toast" class="toast">提示信息</div>
-
     <script>
-    (function () {
-        'use strict';
+        var SCHEME_URL = "superappftms2://com.toyota.ftms.app.gongtong";
 
-        // ==================== 配置区 ====================
-        // 自定义 Scheme（Android 与鸿蒙统一使用，两端 module.json5 / AndroidManifest 中声明的 scheme+host 需与此一致）
-        const SCHEME_URL = 'superappftms2://com.toyota.ftms.app.cardetail';
-
-        // 拉起超时（毫秒）。鸿蒙未安装时会弹系统“链接无法打开”框，之后由这里兜底提示下载
-        const LAUNCH_TIMEOUT = 2500;
-
-        // ==================== DOM ====================
-        const manualBtn = document.getElementById('manualLaunchBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const statusBadge = document.getElementById('statusBadge');
-        const toastEl = document.getElementById('toast');
-        const platformNameEl = document.getElementById('platformName');
-
-        // ==================== 平台判断 ====================
-        const ua = navigator.userAgent;
-        const isHarmony = /OpenHarmony/i.test(ua);
-        // 鸿蒙 NEXT 的 UA 可能包含 Android 字样，先排除鸿蒙
-        const isAndroid = /Android/i.test(ua) && !isHarmony;
-        let platform = 'unknown';
-        if (isHarmony) platform = 'harmony';
-        else if (isAndroid) platform = 'android';
-
-        const platformLabel = {
-            harmony: 'HarmonyOS（鸿蒙）',
-            android: 'Android',
-            unknown: '未知 / PC'
-        };
-        platformNameEl.textContent = platformLabel[platform] || platform;
-
-        // ==================== 工具函数 ====================
-        let toastTimer = null;
-        function showToast(message, duration = 2200) {
-            if (toastTimer) clearTimeout(toastTimer);
-            toastEl.textContent = message;
-            toastEl.classList.add('show');
-            toastTimer = setTimeout(() => {
-                toastEl.classList.remove('show');
-                toastTimer = null;
-            }, duration);
+        function openApp() {
+            window.location.href = SCHEME_URL;
+            setTimeout(showFallback, 2000);
         }
 
-        function setStatus(text) {
-            statusBadge.textContent = text;
-        }
-
-        // 监听页面隐藏（被 App 接管）
-        function watchPageHidden(callback) {
-            let called = false;
-            const handler = () => {
-                if (document.hidden && !called) {
-                    called = true;
-                    cleanup();
-                    callback(true);
-                }
-            };
-            const cleanup = () => {
-                document.removeEventListener('visibilitychange', handler);
-                window.removeEventListener('pagehide', handler);
-            };
-            document.addEventListener('visibilitychange', handler);
-            window.addEventListener('pagehide', handler);
-            return cleanup;
-        }
-
-        // ==================== 统一 Scheme 拉起逻辑（Android + 鸿蒙） ====================
-        function launchByScheme(isManual = false) {
-            setStatus('正在打开 App...');
-
-            let launched = false;
-            const stopWatch = watchPageHidden(() => {
-                launched = true;
-            });
-
-            // 统一用隐藏 iframe 触发 scheme：手动和自动走同一条路径，
-            // 避免 location.href 在部分 WebView / 内置浏览器中被直接拦截
-            const iframe = document.createElement('iframe');
-            iframe.style.display = 'none';
-            iframe.style.width = '0';
-            iframe.style.height = '0';
-            iframe.style.border = 'none';
-            // 先挂载再赋值 src，部分 WebView 只有 iframe 已在文档中才会真正发起请求
-            document.body.appendChild(iframe);
-            iframe.src = SCHEME_URL;
-
-            // 兜底：超时后页面仍可见 → 拉起失败（未安装或被拦截）
-            setTimeout(() => {
-                if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-                stopWatch();
-
-                if (!launched && !document.hidden) {
-                    setStatus('未检测到 App');
-                    showToast('未能打开 App，请确认已安装 FTMS App', 2600);
-                } else {
-                    setStatus('已尝试打开');
-                }
-            }, LAUNCH_TIMEOUT);
-        }
-
-        // ==================== 统一拉起入口 ====================
-        function launchApp(isManual = false) {
-            if (platform === 'harmony' || platform === 'android') {
-                launchByScheme(isManual);
-            } else {
-                showToast('当前环境不支持直接打开，请下载 App');
+        function showFallback() {
+            var tip = document.getElementById("fallbackTip");
+            if (tip) {
+                tip.style.display = "block";
             }
         }
-
-        // ==================== 下载逻辑 ====================
-        // 暂不提供下载链接，点击仅做提示
-        function onDownloadClick() {
-            showToast('请前往应用商店搜索下载 FTMS App', 2000);
-        }
-
-        // ==================== 按钮绑定 ====================
-        let manualBusy = false;
-        manualBtn.addEventListener('click', () => {
-            if (manualBusy) return;
-            manualBusy = true;
-            launchApp(true);
-            setTimeout(() => { manualBusy = false; }, LAUNCH_TIMEOUT);
-        });
-        downloadBtn.addEventListener('click', onDownloadClick);
-
-        // ==================== 自动拉起 ====================
-        // 页面加载后延迟 300ms 自动尝试拉起（Android + 鸿蒙统一走 Scheme）
-        setTimeout(() => {
-            if (platform === 'android' || platform === 'harmony') {
-                launchApp(false);
-            } else {
-                setStatus('请手动打开或下载');
-            }
-        }, 300);
-
-    })();
     </script>
 </body>
 </html>
