@@ -120,7 +120,9 @@
 
         // ==================== 配置区 ====================
         // 自定义 Scheme（Android 与鸿蒙统一使用，两端 module.json5 / AndroidManifest 中声明的 scheme+host 需与此一致）
-        const SCHEME_URL = 'superappftms2://com.toyota.ftms.app.cardetail';
+        // 已对齐实测可用版本（...gongtong）。若目标是卡详情页，改为 superappftms2://com.toyota.ftms.app.cardetail，
+        // 并确认该 path 已在客户端注册，否则会静默拉起失败
+        const SCHEME_URL = 'superappftms2://com.toyota.ftms.app.gongtong';
 
         // 拉起超时（毫秒）。鸿蒙未安装时会弹系统“链接无法打开”框，之后由这里兜底提示下载
         const LAUNCH_TIMEOUT = 2500;
@@ -184,28 +186,20 @@
         }
 
         // ==================== 统一 Scheme 拉起逻辑（Android + 鸿蒙） ====================
+        // 关键：必须在点击的同步调用栈内直接给 location.href 赋值，保留用户手势上下文。
+        // 不要用 iframe / setTimeout / Promise 中转，部分浏览器内核会判定为非用户触发而拦截。
         function launchByScheme(isManual = false) {
-            setStatus('正在打开 App...');
-
             let launched = false;
             const stopWatch = watchPageHidden(() => {
                 launched = true;
             });
 
-            // 统一用隐藏 iframe 触发 scheme：手动和自动走同一条路径，
-            // 避免 location.href 在部分 WebView / 内置浏览器中被直接拦截
-            const iframe = document.createElement('iframe');
-            iframe.style.display = 'none';
-            iframe.style.width = '0';
-            iframe.style.height = '0';
-            iframe.style.border = 'none';
-            // 先挂载再赋值 src，部分 WebView 只有 iframe 已在文档中才会真正发起请求
-            document.body.appendChild(iframe);
-            iframe.src = SCHEME_URL;
+            // 先跳转，再更新状态；跳转成功页面会离开，这两步都不产生副作用
+            window.location.href = SCHEME_URL;
+            setStatus('正在打开 App...');
 
             // 兜底：超时后页面仍可见 → 拉起失败（未安装或被拦截）
             setTimeout(() => {
-                if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
                 stopWatch();
 
                 if (!launched && !document.hidden) {
@@ -218,8 +212,9 @@
         }
 
         // ==================== 统一拉起入口 ====================
+        // 手动点击不受 UA 判断限制：即使平台识别失败（UA 不含 Android/OpenHarmony），也照常尝试拉起
         function launchApp(isManual = false) {
-            if (platform === 'harmony' || platform === 'android') {
+            if (isManual || platform === 'harmony' || platform === 'android') {
                 launchByScheme(isManual);
             } else {
                 showToast('当前环境不支持直接打开，请下载 App');
@@ -238,7 +233,8 @@
             if (manualBusy) return;
             manualBusy = true;
             launchApp(true);
-            setTimeout(() => { manualBusy = false; }, LAUNCH_TIMEOUT);
+            // 节流窗口短一些，失败后可以立刻再点一次
+            setTimeout(() => { manualBusy = false; }, 800);
         });
         downloadBtn.addEventListener('click', onDownloadClick);
 
