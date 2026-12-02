@@ -92,28 +92,6 @@
             margin-top: 16px;
             font-weight: 500;
         }
-        #launch-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: #EEEEEE;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 16px;
-            font-size: 0.95rem;
-            color: #333;
-        }
-        #launch-overlay .spinner {
-            width: 32px;
-            height: 32px;
-            border: 3px solid #e0e0e0;
-            border-top-color: #1e293b;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -131,7 +109,7 @@
             <button id="downloadBtn" class="btn btn-download">⬇️ 下载 App</button>
         </div>
 
-        <div id="statusBadge" class="status-badge">正在尝试打开...</div>
+        <div id="statusBadge" class="status-badge">点击下方按钮打开 App</div>
     </div>
 
     <div id="toast" class="toast">提示信息</div>
@@ -143,11 +121,6 @@
         // ==================== 配置区 ====================
         // 自定义 Scheme（Android 与鸿蒙统一使用，两端 module.json5 / AndroidManifest 中声明的 scheme+host 需与此一致）
         const SCHEME_URL = 'superappftms2://com.toyota.ftms.app.cardetail';
-
-        // 下载地址（按平台区分）
-        const ANDROID_DOWNLOAD_URL = 'https://你的域名/download/android';
-        const HARMONY_DOWNLOAD_URL = 'https://appgallery.huawei.com/app/你的鸿蒙AppID';
-        const IOS_DOWNLOAD_URL = 'https://apps.apple.com/app/id你的AppID';
 
         // 拉起超时（毫秒）。鸿蒙未安装时会弹系统“链接无法打开”框，之后由这里兜底提示下载
         const LAUNCH_TIMEOUT = 2500;
@@ -164,17 +137,13 @@
         const isHarmony = /OpenHarmony/i.test(ua);
         // 鸿蒙 NEXT 的 UA 可能包含 Android 字样，先排除鸿蒙
         const isAndroid = /Android/i.test(ua) && !isHarmony;
-        const isIOS = /iPhone|iPad|iPod/i.test(ua) && !isHarmony;
-
         let platform = 'unknown';
         if (isHarmony) platform = 'harmony';
         else if (isAndroid) platform = 'android';
-        else if (isIOS) platform = 'ios';
 
         const platformLabel = {
             harmony: 'HarmonyOS（鸿蒙）',
             android: 'Android',
-            ios: 'iOS',
             unknown: '未知 / PC'
         };
         platformNameEl.textContent = platformLabel[platform] || platform;
@@ -189,24 +158,6 @@
                 toastEl.classList.remove('show');
                 toastTimer = null;
             }, duration);
-        }
-
-        function showLoadingOverlay() {
-            let overlay = document.getElementById('launch-overlay');
-            if (overlay) return overlay;
-            overlay = document.createElement('div');
-            overlay.id = 'launch-overlay';
-            overlay.innerHTML = `
-                <div class="spinner"></div>
-                <div>正在打开 App...</div>
-            `;
-            document.body.appendChild(overlay);
-            return overlay;
-        }
-
-        function removeLoadingOverlay() {
-            const overlay = document.getElementById('launch-overlay');
-            if (overlay) overlay.remove();
         }
 
         function setStatus(text) {
@@ -234,7 +185,6 @@
 
         // ==================== 统一 Scheme 拉起逻辑（Android + 鸿蒙） ====================
         function launchByScheme(isManual = false) {
-            const overlay = showLoadingOverlay();
             setStatus('正在打开 App...');
 
             let launched = false;
@@ -257,7 +207,6 @@
                 stopWatch();
 
                 if (!launched && !document.hidden) {
-                    removeLoadingOverlay();
                     setStatus('未检测到 App');
                     // 鸿蒙未安装时系统可能先弹了“链接无法打开”框，这里再补一个引导
                     // showToast('未安装或无法打开，请点击下方下载');
@@ -267,42 +216,19 @@
             }, LAUNCH_TIMEOUT);
         }
 
-        // ==================== iOS 兜底（按需替换） ====================
-        function launchIOS() {
-            showToast('iOS 暂未配置拉起，请下载 App');
-        }
-
         // ==================== 统一拉起入口 ====================
         function launchApp(isManual = false) {
             if (platform === 'harmony' || platform === 'android') {
                 launchByScheme(isManual);
-            } else if (platform === 'ios') {
-                launchIOS();
             } else {
                 showToast('当前环境不支持直接打开，请下载 App');
             }
         }
 
         // ==================== 下载逻辑 ====================
+        // 暂不提供下载链接，点击仅做提示
         function onDownloadClick() {
-            let url = '';
-            if (platform === 'harmony') {
-                url = HARMONY_DOWNLOAD_URL;
-            } else if (platform === 'android') {
-                url = ANDROID_DOWNLOAD_URL;
-            } else if (platform === 'ios') {
-                url = IOS_DOWNLOAD_URL;
-            }
-
-            if (!url) {
-                showToast('请前往应用商店下载');
-                return;
-            }
-
-            showToast('正在跳转下载页...', 1500);
-            setTimeout(() => {
-                window.location.href = url;
-            }, 600);
+            showToast('请前往应用商店搜索下载 FTMS App', 2000);
         }
 
         // ==================== 按钮绑定 ====================
