@@ -192,31 +192,25 @@
                 launched = true;
             });
 
-            let iframe = null;
-
-            if (isManual) {
-                // 手动点击属于用户手势，直接跳转 scheme 成功率最高，避免被浏览器拦截
-                window.location.href = SCHEME_URL;
-            } else {
-                // 自动触发（无用户手势）：用 iframe 更温和，避免当前页被导航走
-                iframe = document.createElement('iframe');
-                iframe.style.display = 'none';
-                iframe.style.width = '0';
-                iframe.style.height = '0';
-                iframe.style.border = 'none';
-                iframe.src = SCHEME_URL;
-                document.body.appendChild(iframe);
-            }
+            // 统一用隐藏 iframe 触发 scheme：手动和自动走同一条路径，
+            // 避免 location.href 在部分 WebView / 内置浏览器中被直接拦截
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = 'none';
+            // 先挂载再赋值 src，部分 WebView 只有 iframe 已在文档中才会真正发起请求
+            document.body.appendChild(iframe);
+            iframe.src = SCHEME_URL;
 
             // 兜底：超时后页面仍可见 → 拉起失败（未安装或被拦截）
             setTimeout(() => {
-                if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+                if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
                 stopWatch();
 
                 if (!launched && !document.hidden) {
                     setStatus('未检测到 App');
-                    // 鸿蒙未安装时系统可能先弹了“链接无法打开”框，这里再补一个引导
-                    // showToast('未安装或无法打开，请点击下方下载');
+                    showToast('未能打开 App，请确认已安装 FTMS App', 2600);
                 } else {
                     setStatus('已尝试打开');
                 }
