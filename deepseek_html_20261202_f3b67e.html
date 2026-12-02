@@ -188,22 +188,29 @@
             setStatus('正在打开 App...');
 
             let launched = false;
-            const stopWatch = watchPageHidden((hidden) => {
-                if (hidden) launched = true;
+            const stopWatch = watchPageHidden(() => {
+                launched = true;
             });
 
-            // 用 iframe 触发 scheme：比 location.href 温和，避免当前页报错
-            const iframe = document.createElement('iframe');
-            iframe.style.display = 'none';
-            iframe.style.width = '0';
-            iframe.style.height = '0';
-            iframe.style.border = 'none';
-            iframe.src = SCHEME_URL;
-            document.body.appendChild(iframe);
+            let iframe = null;
+
+            if (isManual) {
+                // 手动点击属于用户手势，直接跳转 scheme 成功率最高，避免被浏览器拦截
+                window.location.href = SCHEME_URL;
+            } else {
+                // 自动触发（无用户手势）：用 iframe 更温和，避免当前页被导航走
+                iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                iframe.style.width = '0';
+                iframe.style.height = '0';
+                iframe.style.border = 'none';
+                iframe.src = SCHEME_URL;
+                document.body.appendChild(iframe);
+            }
 
             // 兜底：超时后页面仍可见 → 拉起失败（未安装或被拦截）
             setTimeout(() => {
-                if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+                if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
                 stopWatch();
 
                 if (!launched && !document.hidden) {
@@ -232,7 +239,13 @@
         }
 
         // ==================== 按钮绑定 ====================
-        manualBtn.addEventListener('click', () => launchApp(true));
+        let manualBusy = false;
+        manualBtn.addEventListener('click', () => {
+            if (manualBusy) return;
+            manualBusy = true;
+            launchApp(true);
+            setTimeout(() => { manualBusy = false; }, LAUNCH_TIMEOUT);
+        });
         downloadBtn.addEventListener('click', onDownloadClick);
 
         // ==================== 自动拉起 ====================
