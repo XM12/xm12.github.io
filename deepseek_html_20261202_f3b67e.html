@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>打开 FTMS App</title>
+    <title>FTMS App 拉起测试</title>
 
     <style>
         * {
@@ -143,10 +142,12 @@
             font-size: 0.75rem;
             background: #e2e8f0;
             color: #475569;
-            padding: 4px 12px;
-            border-radius: 100px;
+            padding: 8px 12px;
+            border-radius: 12px;
             margin-top: 16px;
             font-weight: 500;
+            line-height: 1.6;
+            word-break: break-word;
         }
     </style>
 </head>
@@ -230,7 +231,7 @@
 
             const isHarmony = /OpenHarmony/i.test(ua);
 
-            // 鸿蒙 NEXT 的 UA 可能包含 Android 字样，先排除鸿蒙
+            // 鸿蒙优先识别，避免 UA 中包含 Android 时误判
             const isAndroid = /Android/i.test(ua) && !isHarmony;
 
             const isIOS =
@@ -280,28 +281,44 @@
 
             // ==================== Scheme 拉起逻辑 ====================
 
-            /**
-             * 通过 Scheme 拉起 App。
-             *
-             * 不使用隐藏 iframe。
-             * 不显示全屏遮罩。
-             * 不自动重试。
-             *
-             * 由用户点击按钮直接触发。
-             */
+            // 记录拉起尝试次数
+            let launchAttempts = 0;
+
+            // 防止多次点击时定时器互相干扰
+            let launchTimer = null;
+
             function launchByScheme() {
+                launchAttempts++;
+
+                if (launchTimer) {
+                    clearTimeout(launchTimer);
+                    launchTimer = null;
+                }
+
                 setStatus('正在尝试打开 App...');
 
-                // 直接在用户点击事件中执行 Scheme 跳转
+                // 直接执行 Scheme 跳转
                 window.location.href = SCHEME_URL;
 
-                // 仅更新提示，不自动再次拉起
-                setTimeout(() => {
-                    if (!document.hidden) {
+                // 等待一段时间，判断页面是否仍然处于前台
+                launchTimer = setTimeout(() => {
+                    launchTimer = null;
+
+                    // 页面进入后台，可能已经成功跳转到 App
+                    if (document.hidden) {
+                        return;
+                    }
+
+                    if (launchAttempts === 1) {
                         setStatus(
-                            '如果没有打开 App，请再次点击按钮'
+                            '拉起失败：未能打开 App，请确认 App 已安装，或检查 Scheme 配置是否正确。'
+                        );
+                    } else {
+                        setStatus(
+                            '再次拉起失败：浏览器可能已限制当前页面重复唤起 App。请退出浏览器后重新进入页面，再尝试打开。'
                         );
                     }
+
                 }, 2500);
             }
 
@@ -367,9 +384,21 @@
 
             // ==================== 页面初始化 ====================
 
-            // 不再自动拉起 App
-            // 页面加载后只展示提示，等待用户手动点击
-            setStatus('请点击下方按钮打开 App');
+            // Android / 鸿蒙页面加载后自动尝试拉起 App
+            const AUTO_LAUNCH_DELAY = 300;
+
+            if (
+                platform === 'android' ||
+                platform === 'harmony'
+            ) {
+                setStatus('正在尝试自动打开 App...');
+
+                setTimeout(() => {
+                    launchApp();
+                }, AUTO_LAUNCH_DELAY);
+            } else {
+                setStatus('请点击下方按钮打开 App');
+            }
 
         })();
     </script>
