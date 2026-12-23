@@ -167,7 +167,7 @@
             </div>
             <div>
                 Scheme:
-                <span>superappftms2://com.toyota.ftms.app.cardetail</span>
+                <span id="schemeText">superappftms2://com.toyota.ftms.app/store?url=https%3A%2F%2Fwww.baidu.com</span>
             </div>
         </div>
 
@@ -194,11 +194,16 @@
 
             // ==================== 配置区 ====================
 
-            // Android 与鸿蒙统一使用的 Scheme
-            const SCHEME_URL =
-                'superappftms2://com.toyota.ftms.app.cardetail';
+            // Android / 鸿蒙 / iOS 统一使用的 Scheme 基础地址
+            const SCHEME_BASE = 'superappftms2://com.toyota.ftms.app/store';
 
-            // 下载地址（按平台区分）
+            // 测试参数：百度官网
+            const TEST_URL = 'https://www.baidu.com';
+
+            // 完整 Scheme 链接
+            const SCHEME_URL = `${SCHEME_BASE}?url=${encodeURIComponent(TEST_URL)}`;
+
+            // 下载地址（按平台区分，当前仅展示，未启用跳转）
             const ANDROID_DOWNLOAD_URL =
                 'https://你的域名/download/android';
 
@@ -224,6 +229,12 @@
 
             const platformNameEl =
                 document.getElementById('platformName');
+
+            const schemeTextEl =
+                document.getElementById('schemeText');
+
+            // 展示当前 Scheme
+            schemeTextEl.textContent = SCHEME_URL;
 
             // ==================== 平台判断 ====================
 
@@ -322,22 +333,15 @@
                 }, 2500);
             }
 
-            // ==================== iOS 处理 ====================
-
-            function launchIOS() {
-                showToast('iOS 暂未配置拉起，请下载 App');
-            }
-
             // ==================== 统一拉起入口 ====================
 
             function launchApp() {
                 if (
                     platform === 'harmony' ||
-                    platform === 'android'
+                    platform === 'android' ||
+                    platform === 'ios'
                 ) {
                     launchByScheme();
-                } else if (platform === 'ios') {
-                    launchIOS();
                 } else {
                     showToast(
                         '当前环境不支持直接打开，请下载 App'
@@ -348,26 +352,8 @@
             // ==================== 下载逻辑 ====================
 
             function onDownloadClick() {
-                let url = '';
-
-                // if (platform === 'harmony') {
-                //     url = HARMONY_DOWNLOAD_URL;
-                // } else if (platform === 'android') {
-                //     url = ANDROID_DOWNLOAD_URL;
-                // } else if (platform === 'ios') {
-                //     url = IOS_DOWNLOAD_URL;
-                // }
-
-                // if (!url) {
-                    showToast('请前往应用商店下载');
-                //     return;
-                // }
-
-                // showToast('正在跳转下载页...', 1500);
-
-                // setTimeout(() => {
-                //     window.location.href = url;
-                // }, 600);
+                // 下载地址按平台区分，当前先提示，未启用跳转
+                showToast('请前往应用商店下载');
             }
 
             // ==================== 按钮绑定 ====================
@@ -384,12 +370,13 @@
 
             // ==================== 页面初始化 ====================
 
-            // Android / 鸿蒙页面加载后自动尝试拉起 App
+            // Android / 鸿蒙 / iOS 页面加载后自动尝试拉起 App
             const AUTO_LAUNCH_DELAY = 300;
 
             if (
                 platform === 'android' ||
-                platform === 'harmony'
+                platform === 'harmony' ||
+                platform === 'ios'
             ) {
                 setStatus('正在尝试自动打开 App...');
 
